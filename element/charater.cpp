@@ -11,16 +11,23 @@
 #include <allegro5/allegro_acodec.h>
 #include "../element/elements_factory.h"
 #include <iostream>
-#define cool_v 10 * 80
-#define cool_c 8 * 80
-#define cool_x 5 * 80
+int cool_v = 10 * 80;
+int cool_c = 8 * 80;
+int cool_x = 5 * 80;
 #define hit_coins_add 10
 #define kill_coins_add 50
 #define text_size 24
 #define text_space 30
 #define text_x 910
-// 建立角色的 wrapper 函式
+#define add_jump_time2 0.2
+#define skill_add2 10
+int skill_1 = 50;
+int skill_2 = 50;
+int skill_3 = 50;
+int skill_4 = 50;
+int move_speed2 = 5;
 
+double jump_time2 = 0.5;
 Character::Character()
     : Elements(Character_L), x(30), y(0), width(0), height(0),
       blood(100), level(0), levelup_points(0), add_blood(10),
@@ -37,7 +44,11 @@ Character::Character()
             std::cerr << "Failed to load GIF: " << path << std::endl;
         }
     }
-
+    // ===== Background =====
+    Skill[0] = al_load_bitmap("assets/image/skill_+5.png");
+    Skill[1] = al_load_bitmap("assets/image/skill_jump.png");
+    Skill[2] = al_load_bitmap("assets/image/Skill_move.png");
+    Skill[3] = al_load_bitmap("assets/image/Skill_time.png");
     width = gif_status[0]->width;
     height = gif_status[0]->height;
     y = HEIGHT - height - 30;
@@ -198,6 +209,42 @@ void Character::Update()
         default:
             break;
     }
+    if(coins >= skill_1 && key_state[ALLEGRO_KEY_1]){
+        coins -= skill_1;
+        skill_1 += skill_add2;
+        blood += 20;
+        if(blood >= 100 + (level * add_blood))
+            blood = 100 + (level * add_blood);
+        
+        printf("add blood %d\n", add_blood);
+        key_state[ALLEGRO_KEY_1] = false;
+    }   
+    if(coins >= skill_2 && key_state[ALLEGRO_KEY_2]){
+        coins -= skill_2;
+        skill_2 += skill_add2;
+        jump_time2 += add_jump_time2;
+        key_state[ALLEGRO_KEY_2] = false;
+    }
+    if(coins >= skill_3 && key_state[ALLEGRO_KEY_3]){
+        coins -= skill_3;
+        skill_3 += skill_add2;
+        move_speed2 += 1;
+        key_state[ALLEGRO_KEY_3] = false;
+    }
+    if(coins >= skill_4 && key_state[ALLEGRO_KEY_4]){
+        coins -= skill_4;
+        skill_4 += skill_add2;
+        cool_x -= 80;
+        if(cool_x < 0)
+            cool_x = 0;
+        cool_c -= 80;
+        if(cool_c < 0)
+            cool_c = 0;
+        cool_v -= 80;
+        if(cool_v < 0)
+            cool_v = 0;
+        key_state[ALLEGRO_KEY_4] = false;
+    }
 }
 
 void Character::Draw()
@@ -239,6 +286,75 @@ void Character::Draw()
             ui_hp_x, ui_hp_y,
             0
         );
+    }
+   
+    if(blood > 0){
+        char buf[64];
+        sprintf(buf, "Character ");
+        al_draw_text(font, al_map_rgb(0, 255, 0), text_x, text_y, 0, buf);
+        text_y += text_space;
+        sprintf(buf, "coins: %d", coins);
+        al_draw_text(font, al_map_rgb(0, 255, 0), text_x, text_y, 0, buf);
+        text_y += text_space;
+        //draw skill icons
+        al_draw_bitmap(Skill[0], text_x, text_y, 0);
+
+        sprintf(buf, "1", skill_1);
+        if(coins >= skill_1)
+            al_draw_text(font, al_map_rgb(255, 255, 0), text_x, text_y, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x, text_y, 0, buf);
+
+        sprintf(buf, "%d", skill_1);
+        if(coins >= skill_1)
+            al_draw_text(font, al_map_rgb(0, 255, 0), text_x + 55, text_y + 60, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x + 55, text_y + 60, 0, buf);//
+        // second skill
+        
+        al_draw_bitmap(Skill[1], text_x + 85 + 10, text_y, 0);
+        sprintf(buf, "2", skill_2);
+        if(coins >= skill_2)
+            al_draw_text(font, al_map_rgb(255, 255, 0), text_x + 85 + 10, text_y, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x + 85 + 10, text_y, 0, buf);
+
+        sprintf(buf, "%d", skill_2);
+        if(coins >= skill_2)
+            al_draw_text(font, al_map_rgb(0, 255, 0), text_x + 85 + 10 + 55, text_y + 60, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x + 85 + 10 + 55, text_y + 60, 0, buf);
+        //
+
+        // third skill
+        text_y += text_space + 90;
+        al_draw_bitmap(Skill[2], text_x, text_y, 0);
+        sprintf(buf, "3", skill_3);
+        if(coins >= skill_3)
+            al_draw_text(font, al_map_rgb(255, 255, 0), text_x, text_y, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x , text_y, 0, buf);
+
+        sprintf(buf, "%d", skill_3);
+        if(coins >= skill_3)
+            al_draw_text(font, al_map_rgb(0, 255, 0), text_x + 55, text_y + 60, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x + 55, text_y + 60, 0, buf);
+        
+        al_draw_bitmap(Skill[0], text_x + 85 + 10, text_y, 0);
+     
+        // fourth skill
+        al_draw_bitmap(Skill[3], text_x + 85 + 10, text_y, 0);
+        sprintf(buf, "4", skill_4); 
+        if(coins >= skill_4)
+            al_draw_text(font, al_map_rgb(255, 255, 0), text_x + 85 + 10, text_y, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x + 85 + 10, text_y, 0, buf);
+        sprintf(buf, "%d", skill_4);
+        if(coins >= skill_4)
+            al_draw_text(font, al_map_rgb(0, 255, 0), text_x + 85 + 10 + 55, text_y + 60, 0, buf);
+        else
+            al_draw_text(font, al_map_rgb(200, 200, 200), text_x + 85 + 10 + 55, text_y + 60, 0, buf);
     }
 }
 
